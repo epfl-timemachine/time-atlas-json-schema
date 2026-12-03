@@ -7,7 +7,7 @@
       "type": "string"
     },
     "rde_type": {
-      "type": "string"
+      "enum": ["point_of_interest", "poi"]
     },
     "terrain_height": {
       "type": "number"
@@ -37,9 +37,7 @@
   "required": [
     "rde_type",
     "id",
-    "geometry",
-    "terrain_height",
-    "building_height"
+    "geometry"
   ],
   "additionalProperties": true
 }

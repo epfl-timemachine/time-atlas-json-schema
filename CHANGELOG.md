@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0 (unreleased)
+
+- Points of Interest may omit either or both of `terrain_height` and
+  `building_height`. Each field accepts a number when supplied.
+- Align the 12-schema bundle and its envelope types with the production model.
+- Dataset and Map objects accept only their declared fields. Maps keep their
+  layer links and may include a four-coordinate `extent` or a null value.
+
+To migrate a 1.x package, regenerate it with the current TimeAtlas producer or
+exporter. Validate the resulting envelopes against the complete 2.0.0 bundle
+before updating the consumer pin.
+
 ## 1.0.0
 
 First shared RDE schema release, replacing independently maintained copies.

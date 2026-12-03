@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 CANONICAL_TYPES = (
     "historical_record", "observation", "point_of_interest", "geometry",
-    "dataset", "map", "layer", "area", "dictionary",
+    "dataset", "map", "layer", "dictionary",
 )
 ALIASES = ("hr", "obs", "poi", "geom")
 
@@ -51,6 +51,23 @@ def representative_objects():
             "part_of_point_of_interest": None,
             "geometry": {"type": "Point", "coordinates": [12.32, 45.43]},
         },
+        "point_of_interest": {
+            "id": "poi-1",
+            "rde_type": "point_of_interest",
+            "geometry": {"type": "Point", "coordinates": [12.32, 45.43]},
+        },
+        "map": {
+            "id": "map-1",
+            "slug": "venice-1808-map",
+            "rde_type": "map",
+            "name": {"en": ["Cadastral map"]},
+            "start_time": "1808",
+            "end_time": "1808",
+            "metadata": [],
+            "thumbnail": "thumbnail.jpg",
+            "version": "1.0",
+            "layers": ["layer-1"],
+        },
         "dataset": {
             "id": "dataset-1",
             "slug": "venice-1808",
@@ -61,7 +78,6 @@ def representative_objects():
             "sources": ["source-1"],
             "start_time": "1808-01-01T00:00:00",
             "end_time": "1808-12-31T23:59:59",
-            "has_areas": ["area-1"],
             "metadata": [{
                 "type": "STRING",
                 "label": {"en": ["Description"]},
@@ -120,6 +136,8 @@ class SchemaTests(unittest.TestCase):
                 Draft202012Validator.check_schema(schema)
 
     def test_canonical_type_names_and_legacy_aliases(self):
+        types = self.schemas["file.schema.json"]["properties"]["type_in_file"]["items"]["enum"]
+        self.assertCountEqual(types, CANONICAL_TYPES + ALIASES)
         for name in CANONICAL_TYPES + ALIASES:
             with self.subTest(type=name):
                 self.assert_valid(envelope([name]))
@@ -148,6 +166,37 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(type=name):
                 self.assert_valid(envelope([name], [obj]))
         self.assert_valid(envelope(objects, objects.values()))
+
+    def test_poi_heights_are_independently_optional_and_numeric(self):
+        point = representative_objects()["point_of_interest"]
+        for kind in ("point_of_interest", "poi"):
+            for heights in ({}, {"terrain_height": 0}, {"building_height": 3.5},
+                            {"terrain_height": 0, "building_height": 3.5}):
+                with self.subTest(kind=kind, heights=heights):
+                    obj = dict(point, rde_type=kind, **heights)
+                    self.assert_valid(envelope([kind], [obj]))
+        for field in ("terrain_height", "building_height"):
+            with self.subTest(field=field):
+                obj = dict(point, **{field: "3.5"})
+                self.assert_invalid(envelope(["point_of_interest"], [obj]))
+
+    def test_incomplete_observation_cannot_validate_as_a_poi(self):
+        observation = representative_objects()["observation"]
+        del observation["historical_record"]
+        self.assert_invalid(envelope(["observation"], [observation]))
+
+    def test_map_extent_is_optional_and_has_four_coordinates(self):
+        obj = representative_objects()["map"]
+        for extent in (None, [12.3, 45.4, 12.5, 45.6]):
+            self.assert_valid(envelope(["map"], [dict(obj, extent=extent)]))
+        for extent in ([12.3, 45.4], [12.3, 45.4, 12.5, "north"]):
+            self.assert_invalid(envelope(["map"], [dict(obj, extent=extent)]))
+
+    def test_dataset_and_map_reject_undeclared_links(self):
+        for kind in ("dataset", "map"):
+            with self.subTest(kind=kind):
+                obj = representative_objects()[kind]
+                self.assert_invalid(envelope([kind], [dict(obj, obsolete_links=["ref-1"])]))
 
     def test_invalid_rde_content_fails(self):
         for name, obj in representative_objects().items():

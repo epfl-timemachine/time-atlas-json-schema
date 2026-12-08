@@ -26,14 +26,7 @@
       "type": "string"
     },
     "part_of_point_of_interest": {
-      "oneOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "type": ["string", "null", "boolean"]
     },
     "geometry": {
       "type": "object",

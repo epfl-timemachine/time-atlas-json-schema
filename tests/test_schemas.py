@@ -180,6 +180,17 @@ class SchemaTests(unittest.TestCase):
                 obj = dict(point, **{field: "3.5"})
                 self.assert_invalid(envelope(["point_of_interest"], [obj]))
 
+    def test_observation_poi_link_accepts_string_null_and_booleans(self):
+        observation = representative_objects()["observation"]
+        for value in ("poi-1", None, True, False):
+            with self.subTest(value=value):
+                obj = dict(observation, part_of_point_of_interest=value)
+                self.assert_valid(envelope(["observation"], [obj]))
+        for value in (0, 1):
+            with self.subTest(value=value):
+                obj = dict(observation, part_of_point_of_interest=value)
+                self.assert_invalid(envelope(["observation"], [obj]))
+
     def test_incomplete_observation_cannot_validate_as_a_poi(self):
         observation = representative_objects()["observation"]
         del observation["historical_record"]

@@ -1,6 +1,11 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.1
+
+- Observations accept `true` and `false` for `part_of_point_of_interest`.
+  String references and `null` are still valid.
+
+## 2.0.0
 
 - Points of Interest may omit either or both of `terrain_height` and
   `building_height`. Each field accepts a number when supplied.

@@ -89,10 +89,11 @@ The `1.0.0` baseline makes these decisions explicit:
 
 Future releases use `MAJOR.MINOR.PATCH`. Rejecting previously valid files,
 removing aliases, or changing the meaning of existing fields requires a major
-version and a migration plan. Minor versions introduce compatible additions;
-patch versions cover documentation or tooling corrections that preserve accepted
-data. Test changes with producers and consumers: adding an accepted enum value
-does not make old consumers understand newly emitted data.
+version and a migration plan. Minor versions introduce compatible additions.
+Patch versions cover documentation, tooling, and schema corrections that preserve
+previously accepted data. A schema correction can restore support for values
+already emitted by supported producers. Test changes with producers and consumers
+to confirm they can handle the accepted values.
 
 ## Preparing a release
 
